@@ -40,9 +40,9 @@ a.btn{display:inline-block;padding:9px 18px;border:1px solid var(--bd);border-ra
 @media print{
  @page{size:A4 landscape;margin:10mm}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- body{background:#fff}
+ html,body{background:#fff!important}
  body>*{display:none!important}
- #report{display:block!important;color:#1c2430;font-family:Tahoma,Arial,sans-serif}
+ #report{display:block!important;background:#fff;color:#1c2430;font-family:Tahoma,Arial,sans-serif}
  #report .rhd{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#24348F 0%,#17257F 55%,#0E1A5E 100%);color:#fff;border-bottom:4px solid #C9A227;border-radius:10px;padding:14px 18px;margin-bottom:12px}
  #report .rhd .lgbox{background:#fff;border-radius:10px;padding:6px 10px}
  #report .rhd img{display:block;height:54px;width:auto}
