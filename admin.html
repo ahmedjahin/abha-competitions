@@ -136,7 +136,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 <select id="fprog"><option value="">كل الأقسام</option><option>وطني</option><option>عالمي</option></select>
 <select id="fsect"><option value="">بنين وبنات</option><option>بنين</option><option>بنات</option></select>
 <select id="fstage"><option value="">كل المراحل</option><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option></select>
-<select id="flvl"><option value="">كل المستويات</option><option>أندلس</option><option>تعليم محافظة</option><option>منطقة</option><option>مملكة</option><option>عالمي</option></select>
+<select id="flvl"><option value="">كل المستويات</option><option>أندلس</option><option>تعليم</option><option>محافظة</option><option>منطقة</option><option>مملكة</option><option>عالمي</option></select>
 <select id="fqual"><option value="">التأهل: الكل</option><option>نعم</option><option>لا</option></select>
 <select id="fmedal"><option value="">الميدالية: الكل</option><option>ذهبية</option><option>فضية</option><option>برونزية</option></select>
 </div>
@@ -212,7 +212,7 @@ function render(){
  $("br-stage").innerHTML=countBy(list,"stage",["ابتدائي","متوسط","ثانوي"]);
  $("br-prog").innerHTML=countBy(list,"prog",["وطني","عالمي"]);
  $("br-sect").innerHTML=countBy(list,"sect",["بنين","بنات"]);
- $("br-lvl").innerHTML=countBy(list,"lvl",["أندلس","تعليم محافظة","منطقة","مملكة","عالمي"]);
+ $("br-lvl").innerHTML=countBy(list,"lvl",["أندلس","تعليم","محافظة","منطقة","مملكة","عالمي"]);
 }
 function filterSummary(){
  const parts=[];
