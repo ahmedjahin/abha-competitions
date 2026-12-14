@@ -75,15 +75,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 
 <div class="card">
-<div class="bar">
-<input id="q" placeholder="بحث بالاسم أو المسابقة...">
-<select id="fsx"><option value="">بنين وبنات</option><option>بنين</option><option>بنات</option></select>
-<select id="fs"><option value="">كل المراحل</option><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option></select>
-<button class="o" id="csv">تصدير CSV</button>
-<span id="cnt" class="b"></span>
-</div>
-<div class="w"><table><thead><tr><th>القسم</th><th>المرحلة</th><th>الطالب</th><th>الصف</th><th>المسابقة</th><th>المستوى</th><th>التاريخ</th><th>تأهل</th><th>المركز</th><th>الميدالية</th><th>المشرف</th><th>ملاحظات</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="bar"><strong>آخر الإدخالات</strong><span id="cnt" class="b"></span><a id="adminlink" href="admin.html" style="display:none;padding:9px 18px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none">لوحة المسؤول</a></div>
+<div class="w"><table style="min-width:640px"><thead><tr><th>الطالب</th><th>المرحلة</th><th>المسابقة</th><th>تأهل</th><th>المركز</th><th>الميدالية</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="empty" style="color:var(--mut);padding:12px">لا توجد بيانات بعد.</div>
+<p class="s" style="margin-top:8px">هذه الصفحة مخصصة لإدخال البيانات. جميع التفاصيل والتقارير متاحة في لوحة المسؤول.</p>
 </div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -93,14 +88,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 const $=id=>document.getElementById(id);
 const F=["sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
 const K=["sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
-let rows=[],db=null,auth=null,authorized=false,currentUser=null;
+let rows=[],db=null,auth=null,authorized=false,currentUser=null,isAdmin=false;
 function say(t){$("msg").textContent=t}
 function render(){
- const q=$("q").value.trim(),fs=$("fs").value,fx=$("fsx").value,tb=$("tb");tb.textContent="";
- const list=rows.filter(r=>(!fs||r.stage===fs)&&(!fx||r.sect===fx)&&(!q||(r.name+" "+r.comp).includes(q)));
+ const tb=$("tb");tb.textContent="";
+ const list=rows.slice(0,8);
  list.forEach(r=>{
   const tr=document.createElement("tr");
-  K.forEach(k=>{const td=document.createElement("td");td.textContent=r[k]||"";tr.appendChild(td)});
+  ["name","stage","comp","qual","rank","medal"].forEach(k=>{const td=document.createElement("td");td.textContent=r[k]||"";tr.appendChild(td)});
   const td=document.createElement("td");
   if(authorized){
    const b=document.createElement("button");
@@ -111,10 +106,10 @@ function render(){
   }
   tr.appendChild(td);tb.appendChild(tr);
  });
- $("cnt").textContent="العدد: "+list.length;$("empty").style.display=list.length?"none":"block";
+ $("cnt").textContent="إجمالي السجلات: "+rows.length;$("empty").style.display=list.length?"none":"block";
 }
 function clear(){["name","cls","comp","date","rank","tch","note"].forEach(i=>$(i).value="");$("medal").value="";$("qual").value="لا"}
-$("clr").onclick=clear;$("q").oninput=render;$("fs").onchange=render;$("fsx").onchange=render;
+$("clr").onclick=clear;
 $("add").onclick=async()=>{
  if(!$("name").value.trim()||!$("comp").value.trim()){say("يرجى تعبئة اسم الطالب واسم المسابقة.");return}
  if(!db){say("الحفظ غير متاح حاليًا. تحقق من الاتصال بالإنترنت.");return}
@@ -123,12 +118,7 @@ $("add").onclick=async()=>{
  const id="e"+Date.now()+Math.floor(Math.random()*1000);
  try{await db.doc("entries/"+id).set(o);say("تم الحفظ ✔");clear()}catch(e){say("تعذر الحفظ: ليست لديك صلاحية الإضافة.")}
 };
-$("csv").onclick=async()=>{
- const h=["القسم","المرحلة","الطالب","الصف","المسابقة","المستوى","التاريخ","تأهل","المركز","الميدالية","المشرف","ملاحظات"];
- const e=v=>'"'+String(v||"").replace(/"/g,'""')+'"';
- const t="\ufeff"+[h.map(e).join(",")].concat(rows.map(r=>K.map(k=>e(r[k])).join(","))).join("\n");
- try{const b=new Blob([t],{type:"text/csv;charset=utf-8"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="competitions.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);say("تم تصدير الملف ✔")}catch(x){say("لم يتم حفظ الملف.")}
-};
+
 render();
 const firebaseConfig = {
   apiKey: "AIzaSyDVfSZ8YoeplLOD_om13pghdFRyrLosBDk",
@@ -165,13 +155,15 @@ async function refreshAuth(user){
   try{
    const d=await db.doc("teachers/"+user.email).get();
    authorized=d.exists;
-  }catch(e){authorized=false}
+   isAdmin=d.exists&&d.data().role==="admin";
+  }catch(e){authorized=false;isAdmin=false}
   authSay(authorized?"حسابك مفعّل كمعلم. يمكنك الإضافة والحذف.":"حسابك غير مفعّل بعد. تواصل مع مسؤول السجل لتفعيل بريدك.");
  }else{
   $("authbar").style.display="flex";$("authstate").style.display="none";
   authSay("عرض الجدول متاح للجميع. الإضافة والحذف متاحان فقط للمعلمين المفعّلين بعد تسجيل الدخول.");
  }
  $("add").disabled=!authorized;
+ $("adminlink").style.display=isAdmin?"inline-block":"none";
  render();
 }
 $("login").onclick=async()=>{
