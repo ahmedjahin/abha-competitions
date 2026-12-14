@@ -80,12 +80,13 @@ tbody tr:nth-child(even){background:#F2F5FD}
 
 <div class="card">
 <div class="g" id="f">
-<div><label>القسم *</label><select id="sect"><option>بنين</option><option>بنات</option></select></div>
+<div><label>القسم *</label><select id="prog"><option>وطني</option><option>عالمي</option></select></div>
+<div><label>بنين / بنات *</label><select id="sect"><option>بنين</option><option>بنات</option></select></div>
 <div><label>المرحلة *</label><select id="stage"><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option></select></div>
 <div><label>اسم الطالب *</label><input id="name"></div>
 <div><label>الصف / الفصل</label><input id="cls"></div>
 <div><label>اسم المسابقة *</label><input id="comp"></div>
-<div><label>مستوى المسابقة</label><select id="lvl"><option>مدرسي</option><option>إدارة التعليم</option><option>منطقة</option><option>وطني</option><option>دولي</option></select></div>
+<div><label>مستوى المسابقة</label><select id="lvl"><option>أندلس</option><option>تعليم محافظة</option><option>منطقة</option><option>مملكة</option><option>عالمي</option></select></div>
 <div><label>تاريخ التنفيذ</label><input id="date" type="date"></div>
 <div><label>هل تأهل؟</label><select id="qual"><option>لا</option><option>نعم</option></select></div>
 <div><label>المركز</label><input id="rank" placeholder="مثال: الأول"></div>
@@ -99,7 +100,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 
 <div class="card">
 <div class="bar"><strong>آخر الإدخالات</strong><span id="cnt" class="b"></span><a id="adminlink" href="admin.html" style="display:none;padding:9px 18px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none">لوحة المسؤول</a></div>
-<div class="w"><table style="min-width:640px"><thead><tr><th>الطالب</th><th>المرحلة</th><th>المسابقة</th><th>تأهل</th><th>المركز</th><th>الميدالية</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="w"><table style="min-width:640px"><thead><tr><th>الطالب</th><th>القسم</th><th>بنين/بنات</th><th>المرحلة</th><th>المسابقة</th><th>تأهل</th><th>المركز</th><th>الميدالية</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="empty" style="color:var(--mut);padding:12px">لا توجد بيانات بعد.</div>
 <p class="s" style="margin-top:8px">هذه الصفحة مخصصة لإدخال البيانات. جميع التفاصيل والتقارير متاحة في لوحة المسؤول.</p>
 </div>
@@ -109,8 +110,8 @@ tbody tr:nth-child(even){background:#F2F5FD}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const F=["sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
-const K=["sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
+const F=["prog","sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
+const K=["prog","sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
 let rows=[],db=null,auth=null,authorized=false,currentUser=null,isAdmin=false;
 function say(t){$("msg").textContent=t}
 function render(){
@@ -118,7 +119,7 @@ function render(){
  const list=rows.slice(0,8);
  list.forEach(r=>{
   const tr=document.createElement("tr");
-  ["name","stage","comp","qual","rank","medal"].forEach(k=>{const td=document.createElement("td");td.textContent=r[k]||"";tr.appendChild(td)});
+  ["name","prog","sect","stage","comp","qual","rank","medal"].forEach(k=>{const td=document.createElement("td");td.textContent=r[k]||"";tr.appendChild(td)});
   const td=document.createElement("td");
   if(authorized){
    const b=document.createElement("button");

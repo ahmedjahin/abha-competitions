@@ -123,7 +123,8 @@ tbody tr:nth-child(even){background:#F2F5FD}
 </div>
 <div class="break">
 <div class="box"><strong>حسب المرحلة</strong><ul id="br-stage"></ul></div>
-<div class="box"><strong>حسب القسم</strong><ul id="br-sect"></ul></div>
+<div class="box"><strong>حسب القسم</strong><ul id="br-prog"></ul></div>
+<div class="box"><strong>بنين / بنات</strong><ul id="br-sect"></ul></div>
 <div class="box"><strong>حسب مستوى المسابقة</strong><ul id="br-lvl"></ul></div>
 </div>
 </div>
@@ -132,9 +133,10 @@ tbody tr:nth-child(even){background:#F2F5FD}
 <h2>جميع التفاصيل المدخلة</h2>
 <div class="bar">
 <input id="q" placeholder="بحث بالطالب أو المسابقة أو المشرف...">
+<select id="fprog"><option value="">كل الأقسام</option><option>وطني</option><option>عالمي</option></select>
 <select id="fsect"><option value="">بنين وبنات</option><option>بنين</option><option>بنات</option></select>
 <select id="fstage"><option value="">كل المراحل</option><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option></select>
-<select id="flvl"><option value="">كل المستويات</option><option>مدرسي</option><option>إدارة التعليم</option><option>منطقة</option><option>وطني</option><option>دولي</option></select>
+<select id="flvl"><option value="">كل المستويات</option><option>أندلس</option><option>تعليم محافظة</option><option>منطقة</option><option>مملكة</option><option>عالمي</option></select>
 <select id="fqual"><option value="">التأهل: الكل</option><option>نعم</option><option>لا</option></select>
 <select id="fmedal"><option value="">الميدالية: الكل</option><option>ذهبية</option><option>فضية</option><option>برونزية</option></select>
 </div>
@@ -172,17 +174,17 @@ tbody tr:nth-child(even){background:#F2F5FD}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const K=["sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
-const H=["القسم","المرحلة","الطالب","الصف","المسابقة","المستوى","التاريخ","تأهل","المركز","الميدالية","المشرف","ملاحظات"];
+const K=["prog","sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
+const H=["القسم","بنين/بنات","المرحلة","الطالب","الصف","المسابقة","المستوى","التاريخ","تأهل","المركز","الميدالية","المشرف","ملاحظات"];
 let rows=[],db=null,auth=null,isAdmin=false,currentUser=null,teachers=[];
 function say(t){$("msg").textContent=t}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function filtered(){
- const q=$("q").value.trim(),fs=$("fsect").value,ft=$("fstage").value,fl=$("flvl").value,fq=$("fqual").value,fm=$("fmedal").value,df=$("dfrom").value,dt=$("dto").value;
+ const q=$("q").value.trim(),fp=$("fprog").value,fs=$("fsect").value,ft=$("fstage").value,fl=$("flvl").value,fq=$("fqual").value,fm=$("fmedal").value,df=$("dfrom").value,dt=$("dto").value;
  return rows.filter(r=>
-  (!fs||r.sect===fs)&&(!ft||r.stage===ft)&&(!fl||r.lvl===fl)&&(!fq||r.qual===fq)&&(!fm||r.medal===fm)&&
+  (!fp||r.prog===fp)&&(!fs||r.sect===fs)&&(!ft||r.stage===ft)&&(!fl||r.lvl===fl)&&(!fq||r.qual===fq)&&(!fm||r.medal===fm)&&
   (!df||(r.date&&r.date>=df))&&(!dt||(r.date&&r.date<=dt))&&
-  (!q||((r.name||"")+" "+(r.comp||"")+" "+(r.tch||"")).includes(q)));
+  (!q||((r.name||"")+" "+(r.comp||"")+" "+(r.tch||"")+" "+(r.prog||"")+" "+(r.sect||"")).includes(q)));
 }
 function countBy(list,key,vals){
  const m={};vals.forEach(v=>m[v]=0);list.forEach(r=>{if(m.hasOwnProperty(r[key]))m[r[key]]++});
@@ -208,12 +210,14 @@ function render(){
  $("st-bronze").textContent=list.filter(r=>r.medal==="برونزية").length;
  $("st-first").textContent=list.filter(r=>(r.rank||"").includes("الأول")).length;
  $("br-stage").innerHTML=countBy(list,"stage",["ابتدائي","متوسط","ثانوي"]);
+ $("br-prog").innerHTML=countBy(list,"prog",["وطني","عالمي"]);
  $("br-sect").innerHTML=countBy(list,"sect",["بنين","بنات"]);
- $("br-lvl").innerHTML=countBy(list,"lvl",["مدرسي","إدارة التعليم","منطقة","وطني","دولي"]);
+ $("br-lvl").innerHTML=countBy(list,"lvl",["أندلس","تعليم محافظة","منطقة","مملكة","عالمي"]);
 }
 function filterSummary(){
  const parts=[];
- if($("fsect").value)parts.push("القسم: "+$("fsect").value);
+ if($("fprog").value)parts.push("القسم: "+$("fprog").value);
+ if($("fsect").value)parts.push("بنين/بنات: "+$("fsect").value);
  if($("fstage").value)parts.push("المرحلة: "+$("fstage").value);
  if($("flvl").value)parts.push("المستوى: "+$("flvl").value);
  if($("fqual").value)parts.push("التأهل: "+$("fqual").value);
@@ -244,8 +248,8 @@ $("csv").onclick=()=>{
  const t="\ufeff"+[H.map(e).join(",")].concat(list.map(r=>K.map(k=>e(r[k])).join(","))).join("\n");
  try{const b=new Blob([t],{type:"text/csv;charset=utf-8"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="competitions-report.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);say("تم تصدير الملف ✔")}catch(x){say("لم يتم حفظ الملف.")}
 };
-$("resetf").onclick=()=>{["q","fsect","fstage","flvl","fqual","fmedal","dfrom","dto"].forEach(i=>$(i).value="");render()};
-["q","fsect","fstage","flvl","fqual","fmedal","dfrom","dto"].forEach(i=>{$(i).oninput=render;$(i).onchange=render});
+$("resetf").onclick=()=>{["q","fprog","fsect","fstage","flvl","fqual","fmedal","dfrom","dto"].forEach(i=>$(i).value="");render()};
+["q","fprog","fsect","fstage","flvl","fqual","fmedal","dfrom","dto"].forEach(i=>{$(i).oninput=render;$(i).onchange=render});
 function renderTeachers(){
  const tb=$("ttb");tb.textContent="";
  teachers.forEach(t=>{
