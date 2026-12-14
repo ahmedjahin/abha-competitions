@@ -65,6 +65,8 @@ th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:right;vertical-al
 <div id="empty" style="color:var(--mut);padding:12px">لا توجد بيانات بعد.</div>
 </div>
 </main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const F=["sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
@@ -89,7 +91,7 @@ function clear(){["name","cls","comp","date","rank","tch","note"].forEach(i=>$(i
 $("clr").onclick=clear;$("q").oninput=render;$("fs").onchange=render;$("fsx").onchange=render;
 $("add").onclick=async()=>{
  if(!$("name").value.trim()||!$("comp").value.trim()){say("يرجى تعبئة اسم الطالب واسم المسابقة.");return}
- if(!db){say("الحفظ غير متاح. تأكد من تسجيل الدخول والصلاحية.");return}
+ if(!db){say("الحفظ غير متاح حاليًا. تحقق من الاتصال بالإنترنت.");return}
  const o={ts:Date.now()};F.forEach(i=>o[i]=$(i).value.trim());
  const id="e"+Date.now()+Math.floor(Math.random()*1000);
  try{await db.doc("entries/"+id).set(o);say("تم الحفظ ✔");clear()}catch(e){say("تعذر الحفظ: ليست لديك صلاحية الإضافة.")}
@@ -98,18 +100,24 @@ $("csv").onclick=async()=>{
  const h=["القسم","المرحلة","الطالب","الصف","المسابقة","المستوى","التاريخ","تأهل","المركز","الميدالية","المشرف","ملاحظات"];
  const e=v=>'"'+String(v||"").replace(/"/g,'""')+'"';
  const t="\ufeff"+[h.map(e).join(",")].concat(rows.map(r=>K.map(k=>e(r[k])).join(","))).join("\n");
- try{const d=await claude.use("downloads");if(!d){say("التصدير غير متاح هنا.");return}await d.save({filename:"competitions.csv",data:t})}catch(x){say("لم يتم حفظ الملف.")}
+ try{const b=new Blob([t],{type:"text/csv;charset=utf-8"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="competitions.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);say("تم تصدير الملف ✔")}catch(x){say("لم يتم حفظ الملف.")}
 };
 render();
-(async()=>{
- try{
-  db=await claude.use("db");
-  if(!db){say("سجّل الدخول إلى Claude لعرض البيانات وإضافتها.");return}
-  db.collection("entries").onSnapshot(s=>{
-   rows=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.ts||0)-(a.ts||0));render();
-  },()=>say("تعذر تحميل البيانات."));
- }catch(e){say("تعذر الاتصال بقاعدة البيانات.")}
-})();
+const firebaseConfig = {
+  apiKey: "AIzaSyDVfSZ8YoeplLOD_om13pghdFRyrLosBDk",
+  authDomain: "abha-competitions.firebaseapp.com",
+  projectId: "abha-competitions",
+  storageBucket: "abha-competitions.firebasestorage.app",
+  messagingSenderId: "134246109823",
+  appId: "1:134246109823:web:cd0e737df86049be85254a"
+};
+try{
+ firebase.initializeApp(firebaseConfig);
+ db=firebase.firestore();
+ db.collection("entries").onSnapshot(s=>{
+  rows=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.ts||0)-(a.ts||0));render();
+ },()=>say("تعذر تحميل البيانات."));
+}catch(e){say("تعذر الاتصال بقاعدة البيانات.")}
 </script>
 </body>
 </html>
