@@ -104,7 +104,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 <div id="empty" style="color:var(--mut);padding:12px">لا توجد بيانات بعد.</div>
 <p class="s" style="margin-top:8px">هذه الصفحة مخصصة لإدخال البيانات. جميع التفاصيل والتقارير متاحة في لوحة المسؤول.</p>
 </div>
-</main>
+<div class="card" id="teachercard" style="display:none"> <div class="bar"><strong>إدارة المعلمين</strong><span id="tcnt" class="b"></span></div> <div id="tlist"></div> <div id="tmsg" class="s"></div> </div> </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -171,23 +171,23 @@ function authErr(e){
  if(c.includes("unauthorized-domain"))return "هذا النطاق غير مفعّل لتسجيل الدخول بعد. تواصل مع مسؤول السجل.";
  return "تعذر إتمام العملية. حاول مرة أخرى.";
 }
-async function refreshAuth(user){
- currentUser=user;authorized=false;
+async function loadTeachers(){const box=$("tlist");box.textContent="جارٍ التحميل...";try{const snap=await db.collection("teachers").get();box.textContent="";let n=0;snap.forEach(doc=>{n++;const t=doc.data()||{};const email=doc.id;const role=t.role==="admin"?"admin":"teacher";const row=document.createElement("div");row.className="bar";row.style.marginTop="8px";const info=document.createElement("span");info.textContent=(t.name?t.name+" — ":"")+email+" — "+(role==="admin"?"مسؤول":"معلم");row.appendChild(info);const self=currentUser&&currentUser.email===email;const rb=document.createElement("button");rb.className="o";rb.textContent=role==="admin"?"إرجاع إلى معلم":"ترقية إلى مسؤول";rb.disabled=self;rb.title=self?"لا يمكنك تغيير دورك بنفسك":"";rb.onclick=async()=>{const nr=role==="admin"?"teacher":"admin";if(!confirm("تغيير دور "+email+" إلى "+(nr==="admin"?"مسؤول":"معلم")+"؟"))return;try{await db.doc("teachers/"+email).update({role:nr});$("tmsg").textContent="تم تحديث الدور ✔";loadTeachers()}catch(e){$("tmsg").textContent="تعذر تحديث الدور."}};row.appendChild(rb);const del=document.createElement("button");del.className="d";del.textContent="حذف";del.disabled=self;del.title=self?"لا يمكنك حذف نفسك":"";del.onclick=async()=>{if(!confirm("حذف المعلم "+email+"؟ سيفقد صلاحية الإضافة والحذف."))return;try{await db.doc("teachers/"+email).delete();$("tmsg").textContent="تم الحذف ✔";loadTeachers()}catch(e){$("tmsg").textContent="تعذر الحذف."}};row.appendChild(del);box.appendChild(row)});$("tcnt").textContent="المعلمون المسجلون: "+n;if(!n)box.textContent="لا يوجد معلمون مسجلون بعد."}catch(e){box.textContent="تعذر تحميل قائمة المعلمين."}} async function refreshAuth(user){
+ currentUser=user;authorized=false;isAdmin=false;
  if(user){
   $("authbar").style.display="none";$("authstate").style.display="flex";$("authstate").style.gap="8px";$("authstate").style.alignItems="center";$("authstate").style.flexWrap="wrap";
   $("who").textContent="مسجل الدخول: "+(user.email||"");
   try{
-   const d=await db.doc("teachers/"+user.email).get();
+   const tref=db.doc("teachers/"+user.email);let d=await tref.get();if(!d.exists){try{await tref.set({role:"teacher",active:true,name:user.displayName||"",email:user.email,ts:Date.now()});d=await tref.get()}catch(e){}}
    authorized=d.exists;
    isAdmin=d.exists&&d.data().role==="admin";
   }catch(e){authorized=false;isAdmin=false}
-  authSay(authorized?"حسابك مفعّل كمعلم. يمكنك الإضافة والحذف.":"حسابك غير مفعّل بعد. تواصل مع مسؤول السجل لتفعيل بريدك.");
+  authSay(authorized?"حسابك مفعّل كمعلم. يمكنك الإضافة والحذف.":"تعذر تفعيل حسابك تلقائيًا. تواصل مع مسؤول السجل لتفعيل بريدك.");
  }else{
   $("authbar").style.display="flex";$("authstate").style.display="none";
   authSay("عرض الجدول متاح للجميع. الإضافة والحذف متاحان فقط للمعلمين المفعّلين بعد تسجيل الدخول.");
  }
  $("add").disabled=!authorized;
- $("adminlink").style.display=isAdmin?"inline-block":"none";
+ $("adminlink").style.display=isAdmin?"inline-block":"none";$("teachercard").style.display=isAdmin?"block":"none";if(isAdmin)loadTeachers();
  render();
 }
 $("login").onclick=async()=>{
