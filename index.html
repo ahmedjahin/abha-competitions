@@ -198,7 +198,7 @@ $("login").onclick=async()=>{
 $("signup").onclick=async()=>{
  const em=$("aemail").value.trim(),pw=$("apass").value;
  if(!em||!pw){authSay("أدخل البريد الإلكتروني وكلمة مرور جديدة لإنشاء الحساب.");return}
- try{await auth.createUserWithEmailAndPassword(em,pw);authSay("تم إنشاء الحساب. تواصل مع مسؤول السجل لتفعيل بريدك قبل الإضافة.")}catch(e){authSay(authErr(e))}
+ try{await auth.createUserWithEmailAndPassword(em,pw);authSay("تم إنشاء الحساب وتفعيله كمعلم. يمكنك الإضافة الآن.")}catch(e){authSay(authErr(e))}
 };
 $("glogin").onclick=async()=>{
  try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){authSay(authErr(e))}
