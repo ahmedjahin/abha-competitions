@@ -54,7 +54,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 .b{border-color:#C9A227;background:#FBF3D9;color:#7A5B00;font-weight:600}
 .stat{border-top:4px solid #17257F;background:#F2F5FD}
 .stat.gold{border-top-color:#C9A227}
-.stat .n{color:#17257F}
+.stat .n{color:#17257F}.stat.silver{border-top-color:#9aa3ad}.stat.bronze{border-top-color:#b87333}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}.stat{border-radius:12px;padding:16px 8px;text-align:center}.stat .n{font-size:2.4rem;font-weight:800;line-height:1.15}.stat .t{font-size:1rem;font-weight:700;color:#334155}
 </style>
 </head>
 <body>
@@ -99,7 +99,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 </div>
 
 <div class="card">
-<div class="bar"><strong>آخر الإدخالات</strong><span id="cnt" class="b"></span><a id="adminlink" href="admin.html" style="display:none;padding:9px 18px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none">لوحة المسؤول</a></div>
+<h2>🏆 المراكز والميداليات</h2><div class="stats"><div class="stat"><div class="n" id="c-total">0</div><div class="t">📋 إجمالي السجلات</div></div><div class="stat gold"><div class="n" id="c-first">0</div><div class="t">🥇 المركز الأول</div></div><div class="stat silver"><div class="n" id="c-second">0</div><div class="t">🥈 المركز الثاني</div></div><div class="stat bronze"><div class="n" id="c-third">0</div><div class="t">🥉 المركز الثالث</div></div><div class="stat gold"><div class="n" id="c-gold">0</div><div class="t">🏅 ميدالية ذهبية</div></div><div class="stat silver"><div class="n" id="c-silver">0</div><div class="t">🏅 ميدالية فضية</div></div><div class="stat bronze"><div class="n" id="c-bronze">0</div><div class="t">🏅 ميدالية برونزية</div></div></div><div class="bar"><strong>آخر الإدخالات</strong><span id="cnt" class="b"></span><a id="adminlink" href="admin.html" style="display:none;padding:9px 18px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none">لوحة المسؤول</a></div>
 <div class="w"><table style="min-width:640px"><thead><tr><th>الطالب</th><th>القسم</th><th>بنين/بنات</th><th>المرحلة</th><th>المسابقة</th><th>تأهل</th><th>المركز</th><th>الميدالية</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="empty" style="color:var(--mut);padding:12px">لا توجد بيانات بعد.</div>
 <p class="s" style="margin-top:8px">هذه الصفحة مخصصة لإدخال البيانات. جميع التفاصيل والتقارير متاحة في لوحة المسؤول.</p>
@@ -116,7 +116,7 @@ let rows=[],db=null,auth=null,authorized=false,currentUser=null,isAdmin=false;
 function say(t){$("msg").textContent=t}
 function render(){
  const tb=$("tb");tb.textContent="";
- const list=rows.slice(0,8);
+ const list=rows.slice(0,8);$("c-total").textContent=rows.length;$("c-first").textContent=rows.filter(r=>(r.rank||"").includes("الأول")).length;$("c-second").textContent=rows.filter(r=>(r.rank||"").includes("الثاني")).length;$("c-third").textContent=rows.filter(r=>(r.rank||"").includes("الثالث")).length;$("c-gold").textContent=rows.filter(r=>(r.medal||"").includes("ذهب")).length;$("c-silver").textContent=rows.filter(r=>(r.medal||"").includes("فض")).length;$("c-bronze").textContent=rows.filter(r=>(r.medal||"").includes("برونز")).length;
  list.forEach(r=>{
   const tr=document.createElement("tr");
   ["name","prog","sect","stage","comp","qual","rank","medal"].forEach(k=>{const td=document.createElement("td");td.textContent=r[k]||"";tr.appendChild(td)});
