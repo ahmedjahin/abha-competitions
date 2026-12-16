@@ -88,7 +88,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 .b{border-color:#C9A227;background:#FBF3D9;color:#7A5B00;font-weight:600}
 .stat{border-top:4px solid #17257F;background:#F2F5FD}
 .stat.gold{border-top-color:#C9A227}
-.stat .n{color:#17257F}
+.stat .n{color:#17257F}.stat.silver{border-top-color:#9aa3ad}.stat.bronze{border-top-color:#b87333}.stat{padding:18px 10px}.stat .n{font-size:2.4rem;line-height:1.15}.stat .t{font-size:1rem;font-weight:700;color:#334155}.tbtn{background:#eef2ff;color:#17257F;border:1px solid #c7d2fe;border-radius:8px;padding:6px 10px;margin:2px;cursor:pointer;font:inherit;font-size:.85rem}.tbtn:hover{background:#dbe4ff}.tbtn:disabled{opacity:.45;cursor:not-allowed}.tbtn.danger{background:#fff1f2;color:#b91c1c;border-color:#fecdd3}.tstatus{font-weight:800}.tstatus.on{color:#15803d}.tstatus.off{color:#b91c1c}
 </style>
 </head>
 <body>
@@ -114,12 +114,12 @@ tbody tr:nth-child(even){background:#F2F5FD}
 <div class="card">
 <h2>الإحصائيات <span class="b" id="statscope">حسب الفلتر الحالي</span></h2>
 <div class="stats">
-<div class="stat"><div class="n" id="st-total">0</div><div class="t">إجمالي السجلات</div></div>
+<div class="stat"><div class="n" id="st-total">0</div><div class="t">📋 إجمالي السجلات</div></div>
 <div class="stat"><div class="n" id="st-qual">0</div><div class="t">المتأهلون</div></div>
-<div class="stat gold"><div class="n" id="st-gold">0</div><div class="t">ميدالية ذهبية</div></div>
-<div class="stat"><div class="n" id="st-silver">0</div><div class="t">ميدالية فضية</div></div>
-<div class="stat"><div class="n" id="st-bronze">0</div><div class="t">ميدالية برونزية</div></div>
-<div class="stat"><div class="n" id="st-first">0</div><div class="t">المركز الأول</div></div>
+<div class="stat gold"><div class="n" id="st-gold">0</div><div class="t">🏅 ميدالية ذهبية</div></div>
+<div class="stat silver"><div class="n" id="st-silver">0</div><div class="t">🏅 ميدالية فضية</div></div>
+<div class="stat bronze"><div class="n" id="st-bronze">0</div><div class="t">🏅 ميدالية برونزية</div></div>
+<div class="stat gold"><div class="n" id="st-first">0</div><div class="t">🥇 المركز الأول</div></div><div class="stat silver"><div class="n" id="st-second">0</div><div class="t">🥈 المركز الثاني</div></div><div class="stat bronze"><div class="n" id="st-third">0</div><div class="t">🥉 المركز الثالث</div></div>
 </div>
 <div class="break">
 <div class="box"><strong>حسب المرحلة</strong><ul id="br-stage"></ul></div>
@@ -154,15 +154,15 @@ tbody tr:nth-child(even){background:#F2F5FD}
 </div>
 
 <div class="card">
-<h2>إدارة المعلمين المفعّلين</h2>
-<p class="s">المعلم المفعّل فقط يستطيع إضافة السجلات وحذفها. أضف بريد المعلم هنا بعد أن ينشئ حسابه في صفحة الإدخال.</p>
+<h2>👥 إدارة المعلمين — التجميد والصلاحيات</h2>
+<p class="s">المعلم المفعّل فقط يستطيع إضافة السجلات وحذفها. زر «تجميد» بجانب كل معلم يوقف حسابه مؤقتًا دون حذف، و«إلغاء التجميد» يعيده كما كان. أضف بريد المعلم هنا بعد أن ينشئ حسابه في صفحة الإدخال.</p>
 <div class="bar">
 <input id="temail" type="email" placeholder="بريد المعلم الإلكتروني">
 <select id="trole"><option value="teacher">معلم</option><option value="admin">مسؤول</option></select>
 <button id="tadd">تفعيل المعلم</button>
 </div>
 <div id="tmsg" style="color:var(--mut);margin:8px 0"></div>
-<div class="w"><table style="min-width:520px"><thead><tr><th>البريد الإلكتروني</th><th>الصلاحية</th><th></th></tr></thead><tbody id="ttb"></tbody></table></div>
+<div class="w"><table style="min-width:520px"><thead><tr><th>البريد الإلكتروني</th><th>الصلاحية</th><th>الحالة</th><th>الإجراءات: تجميد / إلغاء تجميد / ترقية / حذف</th></tr></thead><tbody id="ttb"></tbody></table></div>
 </div>
 </div>
 </main>
@@ -208,7 +208,7 @@ function render(){
  $("st-gold").textContent=list.filter(r=>r.medal==="ذهبية").length;
  $("st-silver").textContent=list.filter(r=>r.medal==="فضية").length;
  $("st-bronze").textContent=list.filter(r=>r.medal==="برونزية").length;
- $("st-first").textContent=list.filter(r=>(r.rank||"").includes("الأول")).length;
+ $("st-first").textContent=list.filter(r=>(r.rank||"").includes("الأول")).length;$("st-second").textContent=list.filter(r=>(r.rank||"").includes("الثاني")).length;$("st-third").textContent=list.filter(r=>(r.rank||"").includes("الثالث")).length;
  $("br-stage").innerHTML=countBy(list,"stage",["ابتدائي","متوسط","ثانوي"]);
  $("br-prog").innerHTML=countBy(list,"prog",["وطني","عالمي"]);
  $("br-sect").innerHTML=countBy(list,"sect",["بنين","بنات"]);
@@ -255,14 +255,8 @@ function renderTeachers(){
  teachers.forEach(t=>{
   const tr=document.createElement("tr");
   const td1=document.createElement("td");td1.textContent=t.id;tr.appendChild(td1);
-  const td2=document.createElement("td");td2.textContent=t.role==="admin"?"مسؤول":"معلم";tr.appendChild(td2);
-  const td3=document.createElement("td");
-  if(currentUser&&t.id!==currentUser.email){
-   const b=document.createElement("button");b.className="d";b.textContent="إلغاء التفعيل";
-   b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="تأكيد؟";setTimeout(()=>{b.dataset.s="";b.textContent="إلغاء التفعيل"},3000);return}
-    try{await db.doc("teachers/"+t.id).delete();$("tmsg").textContent="أُلغي تفعيل "+t.id}catch(e){$("tmsg").textContent="تعذر إلغاء التفعيل."}};
-   td3.appendChild(b);
-  }
+  const td2=document.createElement("td");td2.textContent=t.role==="admin"?"مسؤول":"معلم";tr.appendChild(td2);const tdS=document.createElement("td");tdS.className="tstatus "+(t.active===false?"off":"on");tdS.textContent=t.active===false?"❄️ مجمّد":"✅ مفعّل";tr.appendChild(tdS);
+  const td3=document.createElement("td");const isSelf=!!(currentUser&&t.id===currentUser.email);const frozen=t.active===false;const mk=(label,cls,fn)=>{const b=document.createElement("button");b.className="tbtn "+(cls||"");b.textContent=label;b.disabled=isSelf;if(isSelf)b.title="لا يمكنك تعديل حسابك";b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="تأكيد؟";setTimeout(()=>{b.dataset.s="";b.textContent=label},3000);return}try{await fn()}catch(e){$("tmsg").textContent="تعذر تنفيذ العملية."}};td3.appendChild(b)};mk(frozen?"إلغاء التجميد":"❄️ تجميد","",async()=>{await db.doc("teachers/"+t.id).update({active:frozen});$("tmsg").textContent=(frozen?"أُلغي تجميد ":"جُمّد ")+t.id});mk(t.role==="admin"?"إرجاع إلى معلم":"ترقية إلى مسؤول","",async()=>{await db.doc("teachers/"+t.id).update({role:t.role==="admin"?"teacher":"admin"});$("tmsg").textContent="حُدّثت صلاحية "+t.id});mk("حذف","danger",async()=>{await db.doc("teachers/"+t.id).delete();$("tmsg").textContent="حُذف "+t.id});if(isSelf){const s=document.createElement("span");s.textContent=" (حسابك)";td3.appendChild(s)}
   tr.appendChild(td3);tb.appendChild(tr);
  });
 }
