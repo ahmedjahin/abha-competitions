@@ -75,7 +75,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 <span id="who"></span>
 <button class="o" id="logout">تسجيل الخروج</button>
 </div>
-<p id="authmsg">عرض الجدول متاح للجميع. الإضافة والحذف متاحان فقط للمعلمين المفعّلين بعد تسجيل الدخول.</p>
+<p id="authmsg">عرض الجدول متاح للجميع. الإضافة والتعديل والحذف متاحة فقط للمعلمين المفعّلين بعد تسجيل الدخول.</p>
 </div>
 
 <div class="card">
@@ -112,7 +112,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 const $=id=>document.getElementById(id);
 const F=["prog","sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
 const K=["prog","sect","stage","name","cls","comp","lvl","date","qual","rank","medal","tch","note"];
-let rows=[],db=null,auth=null,authorized=false,currentUser=null,isAdmin=false;
+let rows=[],editingId=null,db=null,auth=null,authorized=false,currentUser=null,isAdmin=false;
 function say(t){$("msg").textContent=t}
 function render(){
  const tb=$("tb");tb.textContent="";
@@ -122,6 +122,9 @@ function render(){
   ["name","prog","sect","stage","comp","qual","rank","medal"].forEach(k=>{const td=document.createElement("td");td.textContent=r[k]||"";tr.appendChild(td)});
   const td=document.createElement("td");
   if(authorized){
+   const eb=document.createElement("button");eb.className="o";eb.textContent="تعديل";eb.style.marginInlineEnd="6px";
+   eb.onclick=()=>{editingId=r.id;F.forEach(i=>{if($(i))$(i).value=r[i]||""});$("add").textContent="حفظ التعديل";say("عدّل البيانات ثم اضغط حفظ التعديل.");window.scrollTo({top:0,behavior:"smooth"})};
+   td.appendChild(eb);
    const b=document.createElement("button");
    b.className="d";b.textContent="حذف";
    b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="تأكيد؟";setTimeout(()=>{b.dataset.s="";b.textContent="حذف"},3000);return}
@@ -133,14 +136,16 @@ function render(){
  $("cnt").textContent="إجمالي السجلات: "+rows.length;$("empty").style.display=list.length?"none":"block";
 }
 function clear(){["name","cls","comp","date","rank","tch","note"].forEach(i=>$(i).value="");$("medal").value="";$("qual").value="لا"}
-$("clr").onclick=clear;
+$("clr").onclick=()=>{editingId=null;$("add").textContent="حفظ البيانات";clear()};
 $("add").onclick=async()=>{
  if(!$("name").value.trim()||!$("comp").value.trim()){say("يرجى تعبئة اسم الطالب واسم المسابقة.");return}
  if(!db){say("الحفظ غير متاح حاليًا. تحقق من الاتصال بالإنترنت.");return}
  if(!authorized){say("الإضافة متاحة للمعلمين المفعّلين فقط. سجّل الدخول أولًا.");return}
- const o={ts:Date.now()};F.forEach(i=>o[i]=$(i).value.trim());
- const id="e"+Date.now()+Math.floor(Math.random()*1000);
- try{await db.doc("entries/"+id).set(o);say("تم الحفظ ✔");clear()}catch(e){say("تعذر الحفظ: ليست لديك صلاحية الإضافة.")}
+ const o={};F.forEach(i=>o[i]=$(i).value.trim());
+ try{
+  if(editingId){await db.doc("entries/"+editingId).update(o);say("تم حفظ التعديل ✔");editingId=null;$("add").textContent="حفظ البيانات"}
+  else{o.ts=Date.now();const id="e"+Date.now()+Math.floor(Math.random()*1000);await db.doc("entries/"+id).set(o);say("تم الحفظ ✔")}
+  clear()}catch(e){say("تعذر الحفظ: ليست لديك صلاحية الإضافة أو التعديل.")}
 };
 
 render();
@@ -181,10 +186,10 @@ async function loadTeachers(){const box=$("tlist");box.textContent="جارٍ ا�
    frozen=d.exists&&d.data().active===false;authorized=d.exists&&!frozen;
    isAdmin=authorized&&d.data().role==="admin";
   }catch(e){authorized=false;isAdmin=false}
-  authSay(frozen?"حسابك مجمّد، تواصل مع المسؤول.":authorized?"حسابك مفعّل كمعلم. يمكنك الإضافة والحذف.":"تعذر تفعيل حسابك تلقائيًا. تواصل مع مسؤول السجل لتفعيل بريدك.");
+  authSay(frozen?"حسابك مجمّد، تواصل مع المسؤول.":authorized?"حسابك مفعّل كمعلم. يمكنك الإضافة والتعديل والحذف.":"تعذر تفعيل حسابك تلقائيًا. تواصل مع مسؤول السجل لتفعيل بريدك.");
  }else{
   $("authbar").style.display="flex";$("authstate").style.display="none";
-  authSay("عرض الجدول متاح للجميع. الإضافة والحذف متاحان فقط للمعلمين المفعّلين بعد تسجيل الدخول.");
+  authSay("عرض الجدول متاح للجميع. الإضافة والتعديل والحذف متاحة فقط للمعلمين المفعّلين بعد تسجيل الدخول.");
  }
  $("add").disabled=!authorized;
  $("adminlink").style.display=isAdmin?"inline-block":"none";$("teachercard").style.display=isAdmin?"block":"none";if(isAdmin)loadTeachers();
