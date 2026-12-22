@@ -75,7 +75,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 <span id="who"></span>
 <button class="o" id="logout">تسجيل الخروج</button>
 </div>
-<p id="authmsg">عرض الجدول متاح للجميع. الإضافة والتعديل والحذف متاحة فقط للمعلمين المفعّلين بعد تسجيل الدخول.</p>
+<p id="authmsg">عرض الجدول متاح للجميع. الإضافة متاحة للمعلمين المفعّلين بعد تسجيل الدخول، والتعديل والحذف للمسؤول فقط.</p>
 </div>
 
 <div class="card">
@@ -121,7 +121,7 @@ function render(){
   const tr=document.createElement("tr");
   ["name","prog","sect","stage","comp","qual","rank","medal"].forEach(k=>{const td=document.createElement("td");td.textContent=r[k]||"";tr.appendChild(td)});
   const td=document.createElement("td");
-  if(authorized){
+  if(isAdmin){
    const eb=document.createElement("button");eb.className="o";eb.textContent="تعديل";eb.style.marginInlineEnd="6px";
    eb.onclick=()=>{editingId=r.id;F.forEach(i=>{if($(i))$(i).value=r[i]||""});$("add").textContent="حفظ التعديل";say("عدّل البيانات ثم اضغط حفظ التعديل.");window.scrollTo({top:0,behavior:"smooth"})};
    td.appendChild(eb);
@@ -186,13 +186,13 @@ async function loadTeachers(){const box=$("tlist");box.textContent="جارٍ ا�
    frozen=d.exists&&d.data().active===false;authorized=d.exists&&!frozen;
    isAdmin=authorized&&d.data().role==="admin";
   }catch(e){authorized=false;isAdmin=false}
-  authSay(frozen?"حسابك مجمّد، تواصل مع المسؤول.":authorized?"حسابك مفعّل كمعلم. يمكنك الإضافة والتعديل والحذف.":"تعذر تفعيل حسابك تلقائيًا. تواصل مع مسؤول السجل لتفعيل بريدك.");
+  authSay(frozen?"حسابك مجمّد، تواصل مع المسؤول.":authorized?"حسابك مفعّل كمعلم. يمكنك الإضافة، والتعديل والحذف للمسؤول فقط.":"تعذر تفعيل حسابك تلقائيًا. تواصل مع مسؤول السجل لتفعيل بريدك.");
  }else{
   $("authbar").style.display="flex";$("authstate").style.display="none";
-  authSay("عرض الجدول متاح للجميع. الإضافة والتعديل والحذف متاحة فقط للمعلمين المفعّلين بعد تسجيل الدخول.");
+  authSay("عرض الجدول متاح للجميع. الإضافة متاحة للمعلمين المفعّلين بعد تسجيل الدخول، والتعديل والحذف للمسؤول فقط.");
  }
  $("add").disabled=!authorized;
- $("adminlink").style.display=isAdmin?"inline-block":"none";$("teachercard").style.display=isAdmin?"block":"none";if(isAdmin)loadTeachers();
+ $("adminlink").style.display=isAdmin?"inline-block":"none";$("teachercard").style.display=isAdmin?"block":"none";if(isAdmin)loadTeachers();render();
  render();
 }
 $("login").onclick=async()=>{
