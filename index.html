@@ -75,7 +75,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 <span id="who"></span>
 <button class="o" id="logout">تسجيل الخروج</button>
 </div>
-<p id="authmsg">عرض الجدول متاح للجميع. الإضافة متاحة للمعلمين المفعّلين بعد تسجيل الدخول، والتعديل والحذف للمسؤول فقط.</p>
+<p id="authmsg">عرض الجدول متاح للجميع. الإضافة والتعديل متاحان للمعلمين المفعّلين بعد تسجيل الدخول، والحذف للمسؤول فقط.</p>
 </div>
 
 <div class="card">
@@ -100,7 +100,7 @@ tbody tr:nth-child(even){background:#F2F5FD}
 
 <div class="card">
 <h2>🏆 المراكز والميداليات</h2><div class="stats"><div class="stat"><div class="n" id="c-total">0</div><div class="t">📋 إجمالي السجلات</div></div><div class="stat gold"><div class="n" id="c-first">0</div><div class="t">🥇 المركز الأول</div></div><div class="stat silver"><div class="n" id="c-second">0</div><div class="t">🥈 المركز الثاني</div></div><div class="stat bronze"><div class="n" id="c-third">0</div><div class="t">🥉 المركز الثالث</div></div><div class="stat gold"><div class="n" id="c-gold">0</div><div class="t">🏅 ميدالية ذهبية</div></div><div class="stat silver"><div class="n" id="c-silver">0</div><div class="t">🏅 ميدالية فضية</div></div><div class="stat bronze"><div class="n" id="c-bronze">0</div><div class="t">🏅 ميدالية برونزية</div></div></div><div class="bar"><strong>آخر الإدخالات</strong><span id="cnt" class="b"></span><a id="adminlink" href="admin.html" style="display:none;padding:9px 18px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none">لوحة المسؤول</a></div>
-<div class="w"><table style="min-width:640px"><thead><tr><th>الطالب</th><th>القسم</th><th>بنين/بنات</th><th>المرحلة</th><th>المسابقة</th><th>تأهل</th><th>المركز</th><th>الميدالية</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="bar"><input id="q" placeholder="🔍 ابحث بالاسم أو المسابقة للوصول إلى أي سجل وتعديله"></div><div class="w"><table style="min-width:640px"><thead><tr><th>الطالب</th><th>القسم</th><th>بنين/بنات</th><th>المرحلة</th><th>المسابقة</th><th>تأهل</th><th>المركز</th><th>الميدالية</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="empty" style="color:var(--mut);padding:12px">لا توجد بيانات بعد.</div>
 <p class="s" style="margin-top:8px">هذه الصفحة مخصصة لإدخال البيانات. جميع التفاصيل والتقارير متاحة في لوحة المسؤول.</p>
 </div>
@@ -116,16 +116,15 @@ let rows=[],editingId=null,db=null,auth=null,authorized=false,currentUser=null,i
 function say(t){$("msg").textContent=t}
 function render(){
  const tb=$("tb");tb.textContent="";
- const list=rows.slice(0,8);$("c-total").textContent=rows.length;$("c-first").textContent=rows.filter(r=>(r.rank||"").includes("الأول")).length;$("c-second").textContent=rows.filter(r=>(r.rank||"").includes("الثاني")).length;$("c-third").textContent=rows.filter(r=>(r.rank||"").includes("الثالث")).length;$("c-gold").textContent=rows.filter(r=>(r.medal||"").includes("ذهب")).length;$("c-silver").textContent=rows.filter(r=>(r.medal||"").includes("فض")).length;$("c-bronze").textContent=rows.filter(r=>(r.medal||"").includes("برونز")).length;
+ const q=($("q")?$("q").value:"").trim();const list=q?rows.filter(r=>((r.name||"")+" "+(r.comp||"")+" "+(r.tch||"")).includes(q)).slice(0,50):rows.slice(0,8);$("c-total").textContent=rows.length;$("c-first").textContent=rows.filter(r=>(r.rank||"").includes("الأول")).length;$("c-second").textContent=rows.filter(r=>(r.rank||"").includes("الثاني")).length;$("c-third").textContent=rows.filter(r=>(r.rank||"").includes("الثالث")).length;$("c-gold").textContent=rows.filter(r=>(r.medal||"").includes("ذهب")).length;$("c-silver").textContent=rows.filter(r=>(r.medal||"").includes("فض")).length;$("c-bronze").textContent=rows.filter(r=>(r.medal||"").includes("برونز")).length;
  list.forEach(r=>{
   const tr=document.createElement("tr");
   ["name","prog","sect","stage","comp","qual","rank","medal"].forEach(k=>{const td=document.createElement("td");td.textContent=r[k]||"";tr.appendChild(td)});
   const td=document.createElement("td");
-  if(isAdmin){
-   const eb=document.createElement("button");eb.className="o";eb.textContent="تعديل";eb.style.marginInlineEnd="6px";
+  if(authorized){ const eb=document.createElement("button");eb.className="o";eb.textContent="تعديل";eb.style.marginInlineEnd="6px";
    eb.onclick=()=>{editingId=r.id;F.forEach(i=>{if($(i))$(i).value=r[i]||""});$("add").textContent="حفظ التعديل";say("عدّل البيانات ثم اضغط حفظ التعديل.");window.scrollTo({top:0,behavior:"smooth"})};
    td.appendChild(eb);
-   const b=document.createElement("button");
+  } if(isAdmin){ const b=document.createElement("button");
    b.className="d";b.textContent="حذف";
    b.onclick=async()=>{if(!b.dataset.s){b.dataset.s=1;b.textContent="تأكيد؟";setTimeout(()=>{b.dataset.s="";b.textContent="حذف"},3000);return}
     try{await db.doc("entries/"+r.id).delete()}catch(e){say("لا تملك صلاحية الحذف.")}};
@@ -148,8 +147,7 @@ $("add").onclick=async()=>{
   clear()}catch(e){say("تعذر الحفظ: ليست لديك صلاحية الإضافة أو التعديل.")}
 };
 
-render();
-const firebaseConfig = {
+$("q").addEventListener("input",render); render(); const firebaseConfig = {
   apiKey: "AIzaSyDVfSZ8YoeplLOD_om13pghdFRyrLosBDk",
   authDomain: "abha-competitions.firebaseapp.com",
   projectId: "abha-competitions",
@@ -186,10 +184,10 @@ async function loadTeachers(){const box=$("tlist");box.textContent="جارٍ ا�
    frozen=d.exists&&d.data().active===false;authorized=d.exists&&!frozen;
    isAdmin=authorized&&d.data().role==="admin";
   }catch(e){authorized=false;isAdmin=false}
-  authSay(frozen?"حسابك مجمّد، تواصل مع المسؤول.":authorized?"حسابك مفعّل كمعلم. يمكنك الإضافة، والتعديل والحذف للمسؤول فقط.":"تعذر تفعيل حسابك تلقائيًا. تواصل مع مسؤول السجل لتفعيل بريدك.");
+  authSay(frozen?"حسابك مجمّد، تواصل مع المسؤول.":authorized?"حسابك مفعّل كمعلم. يمكنك الإضافة والتعديل، والحذف للمسؤول فقط.":"تعذر تفعيل حسابك تلقائيًا. تواصل مع مسؤول السجل لتفعيل بريدك.");
  }else{
   $("authbar").style.display="flex";$("authstate").style.display="none";
-  authSay("عرض الجدول متاح للجميع. الإضافة متاحة للمعلمين المفعّلين بعد تسجيل الدخول، والتعديل والحذف للمسؤول فقط.");
+  authSay("عرض الجدول متاح للجميع. الإضافة والتعديل متاحان للمعلمين المفعّلين بعد تسجيل الدخول، والحذف للمسؤول فقط.");
  }
  $("add").disabled=!authorized;
  $("adminlink").style.display=isAdmin?"inline-block":"none";$("teachercard").style.display=isAdmin?"block":"none";if(isAdmin)loadTeachers();render();
